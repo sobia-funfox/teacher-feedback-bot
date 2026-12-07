@@ -6,6 +6,8 @@ const axios = require('axios');
 const teachingRole = require('./roles/teaching');
 const academicCounselorRole = require('./roles/academicCounselor');
 const adminRole = require('./roles/admin');
+const marketingCoordinatorRole = require('./roles/marketingCoordinator');
+const brandContentCreatorRole = require('./roles/brandContentCreator');
 
 const ROLES = {
   Teaching: {
@@ -24,6 +26,18 @@ const ROLES = {
     module: adminRole,
     sheetTab: adminRole.sheetTab || 'Admin_Tracking',
     roleLabel: 'Admin',
+    employeeTitle: 'employee',
+  },
+  'Marketing Coordinator': {
+    module: marketingCoordinatorRole,
+    sheetTab: marketingCoordinatorRole.sheetTab || 'MarketingCoordinator_Tracking',
+    roleLabel: 'Marketing Coordinator',
+    employeeTitle: 'employee',
+  },
+  'Brand Content Creator': {
+    module: brandContentCreatorRole,
+    sheetTab: brandContentCreatorRole.sheetTab || 'BrandContentCreator_Tracking',
+    roleLabel: 'Brand Content Creator',
     employeeTitle: 'employee',
   },
 };
@@ -108,7 +122,11 @@ async function checkAndSendReminders() {
           ? 'Academic Counselor'
           : item.sheetTab === 'Admin_Tracking'
             ? 'Admin'
-            : 'Teaching');
+            : item.sheetTab === 'MarketingCoordinator_Tracking'
+              ? 'Marketing Coordinator'
+              : item.sheetTab === 'BrandContentCreator_Tracking'
+                ? 'Brand Content Creator'
+                : 'Teaching');
       const roleConfig = getRoleConfig(inferredRole);
       const sheetTab = item.sheetTab || roleConfig.sheetTab;
 
@@ -334,7 +352,7 @@ app.view('submit_teacher_review', async ({ ack, body, view, client }) => {
   const notes = notesParts.join(' | ');
 
   try {
-    // 1. Save to Google Sheet (Teachers_Tracking, AcademicCounselor_Tracking, or Admin_Tracking)
+    // 1. Save to Google Sheet
     await axios.post(APPS_SCRIPT_URL, {
       teacherName,
       role: roleConfig.roleLabel,
@@ -399,5 +417,5 @@ cron.schedule('* * * * *', () => {
 
 (async () => {
   await app.start();
-  console.log('Feedback Bot is running successfully with teaching.js, academicCounselor.js, and admin.js!');
+  console.log('Feedback Bot is running successfully with teaching.js, academicCounselor.js, admin.js, marketingCoordinator.js, and brandContentCreator.js!');
 })();
